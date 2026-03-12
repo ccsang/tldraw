@@ -83,3 +83,45 @@ it('ignores hidden shapes', () => {
 	expect(pageBounds!.maxX).toBeLessThan(1000)
 	expect(pageBounds!.maxY).toBeLessThan(1000)
 })
+
+it('accepts inset parameter for custom padding', () => {
+	// Create a shape at a known position
+	const editorWithInset = new TestEditor()
+	editorWithInset.createShapes([
+		{
+			id: createShapeId('test'),
+			type: 'geo',
+			x: 0,
+			y: 0,
+			props: { w: 100, h: 100 },
+		},
+	])
+
+	// Zoom with default inset
+	editorWithInset.zoomToFit()
+	const cameraDefault = { ...editorWithInset.getCamera() }
+
+	// Zoom with custom inset (larger padding)
+	editorWithInset.zoomToFit({ inset: 200 })
+	const cameraWithInset = { ...editorWithInset.getCamera() }
+
+	// The camera with larger inset should have a lower zoom level
+	expect(cameraWithInset.z).toBeLessThan(cameraDefault.z)
+})
+
+it('accepts targetZoom parameter', () => {
+	// Create a shape
+	editor.createShapes([
+		{
+			id: createShapeId('test'),
+			type: 'geo',
+			x: 0,
+			y: 0,
+			props: { w: 100, h: 100 },
+		},
+	])
+
+	// Zoom with targetZoom of 1
+	editor.zoomToFit({ targetZoom: 1 })
+	expect(editor.getCamera().z).toBe(1)
+})
